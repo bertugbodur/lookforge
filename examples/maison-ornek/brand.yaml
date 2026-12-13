@@ -1,0 +1,75 @@
+# Maison Örnek: a fictional luxury fashion house. Example only.
+
+name: Maison Örnek
+tagline: Quiet tailoring, shown in soft light.
+segment: luxury
+
+palette:
+  colors:
+    - { name: Cream, hex: "#F2EBDD", role: primary, usage: 40 }
+    - { name: Ink, hex: "#111111", role: primary, usage: 30 }
+    - { name: Taupe, hex: "#B9A998", role: secondary, usage: 15 }
+    - { name: Stone, hex: "#D9D2C5", role: secondary, usage: 10 }
+    - { name: Brass, hex: "#A6864A", role: accent, usage: 5 }
+  forbidden:
+    - { name: neon pink, hex: "#FF2E93" }
+    - { name: saturated red, hex: "#E10600" }
+    - { name: chrome silver }
+
+lighting:
+  direction: side
+  hardness: soft
+  temperatureK: 5000
+  shadows: soft, long falloff
+  goldenHourOnly: false
+
+camera:
+  focalLengthMm: 85
+  aperture: 4
+  depthOfField: medium
+  angle: eye-level
+  look: digital
+
+composition:
+  rules:
+    - Full-length figures are never cropped at the joints
+    - Keep generous empty space to one side of the figure
+  negativeSpace: generous
+  productPlacement: center, slightly above the midline
+
+materials:
+  - { name: wool crepe, look: "matte, fine drape" }
+  - { name: silk satin, look: "liquid highlights, no harsh glare" }
+  - { name: calfskin, look: "smooth, softly polished" }
+
+casting:
+  ageRange: { min: 22, max: 38 }
+  expression: serene, composed
+  posture: elongated, still
+  hairMakeup: sleek hair, skin-like makeup
+
+poses:
+  allowed:
+    - standing, three-quarter turn
+    - hand at the collar
+    - seated on a plinth
+  avoid:
+    - jumping or running
+    - exaggerated hip pop
+
+backgrounds:
+  - seamless warm-grey studio paper
+  - plaster wall with a soft gradient
+  - empty gallery room
+
+mood: [quiet, composed, tactile, editorial]
+
+do:
+  - Soft wraparound side light
+  - Keep backgrounds close to the palette
+
+dont:
+  - hard noon sun
+  - busy street backgrounds
+  - oversaturated color
+  - heavy filters

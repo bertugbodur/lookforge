@@ -1,0 +1,57 @@
+# Atelier Kadran: a fictional watch and accessories maker. Example only.
+# No casting or poses: this brand shoots products, not models.
+
+name: Atelier Kadran
+tagline: Precise watches, photographed up close.
+segment: accessories
+
+palette:
+  colors:
+    - { name: Steel, hex: "#8D9399", role: primary, usage: 35 }
+    - { name: Graphite, hex: "#2B2D30", role: primary, usage: 30 }
+    - { name: Mist, hex: "#E4E5E6", role: secondary, usage: 25 }
+    - { name: Champagne, hex: "#C8AA6E", role: accent, usage: 10 }
+  forbidden:
+    - { name: warm orange cast, hex: "#FF8A00" }
+    - { name: neon green, hex: "#39FF14" }
+
+lighting:
+  direction: top
+  hardness: medium
+  temperatureK: 5600
+  shadows: tight, controlled, with crisp edge highlights
+  goldenHourOnly: false
+
+camera:
+  focalLengthMm: 100
+  aperture: 8
+  depthOfField: medium
+  angle: eye-level
+  look: digital
+
+composition:
+  rules:
+    - On macro frames the dial fills two thirds of the frame
+    - Watch hands are set to 10:10
+  negativeSpace: some
+  productPlacement: center
+
+materials:
+  - { name: brushed steel, look: "fine directional grain, controlled sheen" }
+  - { name: sapphire crystal, look: "clean, reflections kept under control" }
+  - { name: matte leather strap, look: "even grain, no shine" }
+
+backgrounds:
+  - neutral grey seamless
+  - dark slate surface
+
+mood: [precise, cool, restrained]
+
+do:
+  - Keep lume and dial texture in sharp focus
+  - Keep reflections clean and readable on the crystal
+
+dont:
+  - fingerprints and dust
+  - warm color cast
+  - clipped highlights on polished metal

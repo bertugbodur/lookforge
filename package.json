@@ -1,0 +1,54 @@
+{
+  "name": "lookforge",
+  "version": "0.0.0",
+  "description": "Free, open-source AI visual production kit for fashion and luxury brands. One brand.yaml in, on-brand prompts, shot lists and image checks out.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Bertuğ Bodur (est)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bertugbodur/lookforge.git"
+  },
+  "bin": {
+    "lookforge": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "examples",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsx src/cli.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.web.json --noEmit",
+    "web:dev": "vite",
+    "build:web": "vite build",
+    "preview:web": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource/inter-tight": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/roboto-condensed": "^5.3.1",
+    "commander": "^15.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,126 @@
+/* Global rules only. The look of each screen follows design/ and lives next to the markup. */
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: #f1f1ef;
+  color: #0b0b0b;
+  font-family: "Inter Tight", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: #0b0b0b;
+}
+a:hover {
+  color: #555;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+:focus-visible {
+  outline: 2px solid #0b0b0b;
+  outline-offset: 2px;
+}
+
+/* Inputs sit inside grey rounded labels; the label shows the focus ring. */
+.field:focus-within {
+  outline: 2px solid #0b0b0b;
+  outline-offset: 2px;
+}
+.bare {
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  min-width: 0;
+}
+.bare:focus-visible {
+  outline: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.g2,
+.g3,
+.g4 {
+  display: grid;
+  gap: 16px;
+}
+.g2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.g3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.g4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.scroll-x {
+  scrollbar-width: thin;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Phones: menus stack, cards fall to one column. */
+@media (max-width: 760px) {
+  .g2,
+  .g3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .g4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rail {
+    flex-direction: row !important;
+    width: auto !important;
+    flex-wrap: wrap;
+  }
+  .rail > * {
+    margin: 0 !important;
+  }
+  .hero-title {
+    font-size: 44px !important;
+  }
+  .big-title {
+    font-size: 72px !important;
+  }
+  .huge-title {
+    font-size: 56px !important;
+  }
+}

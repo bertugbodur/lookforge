@@ -1,0 +1,81 @@
+# Dune Supply: a fictional streetwear brand. Example only.
+# Edit this file, then run: lookforge validate brand.yaml
+
+name: Dune Supply
+tagline: Utility streetwear built for long roads and low sun.
+segment: streetwear
+
+palette:
+  # usage is the share of the frame, in percent. Total must not exceed 100.
+  colors:
+    - { name: Rust, hex: "#B5541C", role: primary, usage: 40 }
+    - { name: Charcoal, hex: "#1C1B19", role: primary, usage: 35 }
+    - { name: Sand, hex: "#D8B48A", role: secondary, usage: 15 }
+    - { name: Bone, hex: "#EDE6DA", role: secondary, usage: 5 }
+    - { name: Ember, hex: "#E0632A", role: accent, usage: 5 }
+  forbidden:
+    - { name: neon green, hex: "#39FF14" }
+    - { name: magenta, hex: "#FF00FF" }
+    - { name: electric blue, hex: "#0A5CFF" }
+
+lighting:
+  direction: low-side
+  hardness: hard
+  temperatureK: 3200
+  shadows: long, defined
+  goldenHourOnly: true
+
+camera:
+  focalLengthMm: 35
+  aperture: 2.8
+  depthOfField: shallow
+  angle: low
+  look: film
+
+composition:
+  rules:
+    - Subject sits on the lower third line
+    - Horizon stays low and the sky takes the upper half
+    - Detail frames may crop through the hem
+  negativeSpace: generous
+  productPlacement: lower third, off-center
+
+materials:
+  - { name: heavyweight cotton fleece, look: "matte, visible texture, raw hems" }
+  - { name: waxed canvas, look: dry surface with soft creasing }
+  - { name: washed nylon, look: "low sheen, lived-in" }
+
+casting:
+  ageRange: { min: 20, max: 35 }
+  expression: neutral, unbothered
+  posture: loose, mid-stride, weight shifted
+  hairMakeup: undone hair, no visible makeup
+
+poses:
+  allowed:
+    - walking away
+    - hood up
+    - sand kick
+    - seated on a tailgate
+  avoid:
+    - hands on hips
+    - symmetrical catalog stance
+
+backgrounds:
+  - desert dunes at dusk
+  - salt flats at blue hour
+  - empty gas station at night
+
+mood: [raw, sunbaked, quiet, heavy]
+
+do:
+  - Keep rust and sand tones dominant
+  - Show fabric weight and raw hems
+  - Let shadows run long
+  - Keep visible film grain
+
+dont:
+  - neon colors
+  - clean studio sweep
+  - smiling to camera
+  - retouched-smooth skin

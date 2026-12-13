@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lookforge · Models</title>
+<style>
+@font-face{font-family:'Inter Tight';font-weight:300;src:url(assets/inter-tight/inter-tight-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:300;src:url(assets/inter-tight/inter-tight-latin-ext-300-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Inter Tight';font-weight:400;src:url(assets/inter-tight/inter-tight-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:400;src:url(assets/inter-tight/inter-tight-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Inter Tight';font-weight:500;src:url(assets/inter-tight/inter-tight-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:500;src:url(assets/inter-tight/inter-tight-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Inter Tight';font-weight:600;src:url(assets/inter-tight/inter-tight-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:600;src:url(assets/inter-tight/inter-tight-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url(assets/jetbrains-mono/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url(assets/jetbrains-mono/jetbrains-mono-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'JetBrains Mono';font-weight:500;src:url(assets/jetbrains-mono/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:500;src:url(assets/jetbrains-mono/jetbrains-mono-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Roboto Condensed';font-weight:700;src:url(assets/roboto-condensed/roboto-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Roboto Condensed';font-weight:700;src:url(assets/roboto-condensed/roboto-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Roboto Condensed';font-weight:800;src:url(assets/roboto-condensed/roboto-condensed-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Roboto Condensed';font-weight:800;src:url(assets/roboto-condensed/roboto-condensed-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+body{margin:0;background:#F1F1EF}
+a{color:#0B0B0B}a:hover{color:#555}
+button{font-family:inherit;color:inherit}
+</style>
+</head>
+<body>
+<div style="position: relative; overflow: hidden; min-height: 1100px; background: #F1F1EF; font-family: 'Inter Tight', system-ui, sans-serif; color: #0B0B0B; box-sizing: border-box; padding: 24px">
+<div aria-hidden="true" style="position: absolute; width: 600px; height: 600px; right: -120px; top: -200px; border-radius: 50%; background: #E3E8C8; filter: blur(140px); opacity: 0.65"></div>
+<div aria-hidden="true" style="position: absolute; width: 520px; height: 520px; left: 20%; bottom: -260px; border-radius: 50%; background: #F3C9A6; filter: blur(140px); opacity: 0.45"></div>
+
+<div style="position: relative; max-width: 1392px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 24px">
+
+<nav aria-label="Tools" style="flex: none; width: 56px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 4px">
+<div style="width: 44px; height: 44px; border-radius: 50%; background: #0B0B0B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; margin-bottom: 24px">lf</div>
+<a href="01-brand.html" aria-label="Brand" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #D6D6D1; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-1.1.9-2 2-2h1a5 5 0 0 0 5-5C22 5.8 17.5 2 12 2z"/></svg></a>
+<a href="02-generate.html" aria-label="Generate" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #D6D6D1; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></a>
+<a href="03-check.html" aria-label="Check" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #D6D6D1; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg></a>
+<a href="04-models.html" aria-label="Models" style="width: 44px; height: 44px; border-radius: 50%; background: #D9F35B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.6"><path d="M9 7V3M15 7V3M7 7h10v5a5 5 0 0 1-10 0zM12 17v4"/></svg></a>
+<div style="width: 44px; height: 44px; border-radius: 50%; background: #E2E1DC; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; margin-top: 40px">DS</div>
+</nav>
+
+<div style="flex: 999 1 900px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between">
+<img src="assets/lookforge-logo-black.png" alt="lookforge" style="height: 24px; width: auto; display: block">
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="01-brand.html" style="text-decoration: none; border: 1px solid #D6D6D1; background: rgba(255,255,255,0.5); color: #0B0B0B; padding: 10px 18px; border-radius: 999px; font-size: 14px">Brand</a>
+<a href="02-generate.html" style="text-decoration: none; border: 1px solid #D6D6D1; background: rgba(255,255,255,0.5); color: #0B0B0B; padding: 10px 18px; border-radius: 999px; font-size: 14px">Generate</a>
+<a href="03-check.html" style="text-decoration: none; border: 1px solid #D6D6D1; background: rgba(255,255,255,0.5); color: #0B0B0B; padding: 10px 18px; border-radius: 999px; font-size: 14px">Check</a>
+<a href="04-models.html" style="text-decoration: none; background: #0B0B0B; color: #FFFFFF; padding: 11px 18px; border-radius: 999px; font-size: 14px">Models</a>
+</nav>
+<span style="display: flex; align-items: center; gap: 8px; border: 1px solid #D6D6D1; background: rgba(255,255,255,0.6); border-radius: 999px; padding: 10px 16px; font-size: 14px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #7FA300"></span>2 models connected</span>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<section>
+<p style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 500; letter-spacing: -0.02em">Bring your own model.</p>
+<p style="margin: 0; font-size: 34px; line-height: 1.15; font-weight: 400; letter-spacing: -0.02em; color: #9A9A96">Keys stay in your browser.</p>
+</section>
+
+<div role="tablist" aria-label="Provider type" style="display: flex; gap: 36px; border-bottom: 1px solid #DEDDD8">
+<button role="tab" aria-selected="true" style="border: 0; background: transparent; padding: 0 0 12px; font-size: 16px; border-bottom: 2px solid #0B0B0B; margin-bottom: -1px; display: flex; gap: 8px; align-items: center">Cloud <span style="background: #0B0B0B; color: #FFFFFF; border-radius: 999px; font-size: 11px; padding: 2px 7px">3</span></button>
+<button role="tab" aria-selected="false" style="border: 0; background: transparent; padding: 0 0 12px; font-size: 16px; color: #9A9A96; display: flex; gap: 8px; align-items: center">Local <span style="background: #FFFFFF; color: #0B0B0B; border-radius: 999px; font-size: 11px; padding: 2px 7px">1</span></button>
+<button role="tab" aria-selected="false" style="border: 0; background: transparent; padding: 0 0 12px; font-size: 16px; color: #9A9A96; display: flex; gap: 8px; align-items: center">Custom <span style="background: #FFFFFF; color: #0B0B0B; border-radius: 999px; font-size: 11px; padding: 2px 7px">1</span></button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<article style="border-radius: 30px; padding: 22px; min-height: 190px; box-sizing: border-box; background: linear-gradient(140deg, #0E0D0C 0%, #2A2825 60%, #5A554D 100%); color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; justify-content: space-between"><span style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.6); display: flex; align-items: center; justify-content: center; font-size: 13px">G</span><span style="background: #D9F35B; color: #2C3A00; border-radius: 999px; padding: 5px 10px; font-size: 12px; height: fit-content">Connected</span></div>
+<div><p style="margin: 0; font-size: 22px">Google Gemini</p><p style="margin: 6px 0 0; font-size: 12px; opacity: 0.7">Prompts · Check · Brand extract</p></div>
+</article>
+<article style="background: #FFFFFF; border-radius: 30px; padding: 22px; min-height: 190px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; justify-content: space-between"><span style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #E4E3DE; display: flex; align-items: center; justify-content: center; font-size: 13px">O</span><button aria-label="Connect OpenAI" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #E4E3DE; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<div><p style="margin: 0; font-size: 22px">OpenAI</p><p style="margin: 6px 0 0; font-size: 12px; color: #8A8A86">Not connected</p></div>
+</article>
+<article style="background: #FFFFFF; border-radius: 30px; padding: 22px; min-height: 190px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; justify-content: space-between"><span style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #E4E3DE; display: flex; align-items: center; justify-content: center; font-size: 13px">A</span><button aria-label="Connect Anthropic" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #E4E3DE; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<div><p style="margin: 0; font-size: 22px">Anthropic</p><p style="margin: 6px 0 0; font-size: 12px; color: #8A8A86">Not connected</p></div>
+</article>
+<article style="border-radius: 30px; padding: 22px; min-height: 190px; box-sizing: border-box; background: linear-gradient(140deg, #B98E60 0%, #D8B48A 55%, #EFDDC2 100%); color: #2A1C0C; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; justify-content: space-between"><span style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(42,28,12,0.5); display: flex; align-items: center; justify-content: center; font-size: 13px">L</span><span style="background: #D9F35B; color: #2C3A00; border-radius: 999px; padding: 5px 10px; font-size: 12px; height: fit-content">Connected</span></div>
+<div><p style="margin: 0; font-size: 22px">Ollama · local</p><p style="margin: 6px 0 0; font-size: 12px; opacity: 0.75">localhost:11434 · free, offline</p></div>
+</article>
+<article style="background: #FFFFFF; border-radius: 30px; padding: 22px; min-height: 190px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<div style="display: flex; justify-content: space-between"><span style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #E4E3DE; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span><button aria-label="Add custom endpoint" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #E4E3DE; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<div><p style="margin: 0; font-size: 22px">Custom endpoint</p><p style="margin: 6px 0 0; font-size: 12px; color: #8A8A86">Any OpenAI-compatible API · OpenRouter, Groq, LM Studio</p></div>
+</article>
+<article style="background: rgba(255,255,255,0.5); border: 1px dashed #C9C8C2; border-radius: 30px; padding: 22px; min-height: 190px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; color: #5E5E5A">No model?</p>
+<p style="margin: 0; font-size: 15px; line-height: 1.45">lookforge still works: template prompts, shot lists and local palette, framing and exposure checks.</p>
+</article>
+</div>
+
+<article style="background: #FFFFFF; border-radius: 30px; padding: 22px">
+<p style="margin: 0 0 14px; font-size: 16px; font-weight: 500">Which model does what</p>
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #EEEDE8; font-size: 15px"><span>Writing prompts</span><span style="display: flex; gap: 8px; align-items: center">Gemini<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #EEEDE8; font-size: 15px"><span>Image check (vision)</span><span style="display: flex; gap: 8px; align-items: center">Gemini<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #EEEDE8; font-size: 15px"><span>Brand from reference images</span><span style="display: flex; gap: 8px; align-items: center">Ollama · local<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; font-size: 15px; color: #9A9A96"><span>Generate images (optional)</span><span style="display: flex; gap: 8px; align-items: center">Off<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></span></div>
+</div>
+</article>
+</main>
+
+<aside aria-label="Gemini settings" style="flex: 1 1 400px; min-width: 0; background: rgba(255,255,255,0.88); border-radius: 30px; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-size: 22px; font-weight: 600">Google Gemini</h2><button style="background: transparent; border: 1px solid #D6D6D1; border-radius: 10px; padding: 8px 12px; font-size: 13px">Disconnect</button></div>
+<div><label for="key" style="display: block; margin: 0 0 8px; font-size: 14px; color: #5E5E5A">API key</label>
+<div style="display: flex; gap: 8px"><input id="key" type="password" value="AIzaSyDemoKey000000000" style="flex: 1; min-width: 0; border: 1px solid #E4E3DE; background: #F4F4F2; border-radius: 10px; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px"><button aria-label="Show key" style="border: 1px solid #E4E3DE; background: #FFFFFF; border-radius: 10px; padding: 0 12px"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+<p style="margin: 6px 0 0; font-size: 12px; color: #8A8A86">Get a key from your provider's console. It never reaches a lookforge server.</p></div>
+<div><label for="model" style="display: block; margin: 0 0 8px; font-size: 14px; color: #5E5E5A">Model</label>
+<div id="model" style="display: flex; justify-content: space-between; align-items: center; border: 1px solid #E4E3DE; background: #F4F4F2; border-radius: 10px; padding: 10px 12px; font-size: 14px"><span>Vision model · from your account</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+<div><p style="margin: 0 0 8px; font-size: 14px; color: #5E5E5A">Creativity</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: #F1F1EF; border-radius: 12px; padding: 3px">
+<button style="border: 0; background: transparent; padding: 9px 4px; font-size: 14px; color: #8A8A86">Strict</button>
+<button style="border: 0; background: #FFFFFF; border-radius: 9px; padding: 9px 4px; font-size: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.08)">Balanced</button>
+<button style="border: 0; background: transparent; padding: 9px 4px; font-size: 14px; color: #8A8A86">Loose</button>
+</div></div>
+<div style="display: flex; flex-direction: column; gap: 12px; border-top: 1px solid #EEEDE8; padding-top: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px"><span>Remember on this device</span><span role="switch" aria-checked="false" aria-label="Remember on this device" tabindex="0" style="width: 40px; height: 24px; border-radius: 999px; background: #DAD9D4; position: relative"><span style="position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF"></span></span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; font-size: 14px"><span>Send reference images</span><span role="switch" aria-checked="true" aria-label="Send reference images" tabindex="0" style="width: 40px; height: 24px; border-radius: 999px; background: #E0632A; position: relative"><span style="position: absolute; right: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF"></span></span></div>
+</div>
+<div style="display: flex; gap: 8px"><button style="flex: 1; background: #0B0B0B; color: #FFFFFF; border: 0; border-radius: 999px; padding: 12px; font-size: 14px">Test connection</button><button style="flex: 1; background: transparent; border: 1px solid #D6D6D1; border-radius: 999px; padding: 11px; font-size: 14px">Save</button></div>
+<div style="background: #F4F4F2; border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="background: #FFFFFF; border: 1px solid #E4E3DE; border-radius: 10px; padding: 10px 12px; font-size: 13px; display: flex; justify-content: space-between"><span>Connected · vision supported</span><span style="font-family: 'JetBrains Mono', monospace; color: #5E5E5A">420 ms</span></div>
+<div style="background: #FFFFFF; border: 1px solid #E4E3DE; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.5; color: #3A3A37">Your key is kept in this tab only. Images go straight from your browser to Google, nowhere else.</div>
+</div>
+</aside>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

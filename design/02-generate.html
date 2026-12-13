@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lookforge · Generate</title>
+<style>
+@font-face{font-family:'Inter Tight';font-weight:300;src:url(assets/inter-tight/inter-tight-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:300;src:url(assets/inter-tight/inter-tight-latin-ext-300-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Inter Tight';font-weight:400;src:url(assets/inter-tight/inter-tight-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:400;src:url(assets/inter-tight/inter-tight-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Inter Tight';font-weight:500;src:url(assets/inter-tight/inter-tight-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:500;src:url(assets/inter-tight/inter-tight-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Inter Tight';font-weight:600;src:url(assets/inter-tight/inter-tight-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter Tight';font-weight:600;src:url(assets/inter-tight/inter-tight-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url(assets/jetbrains-mono/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url(assets/jetbrains-mono/jetbrains-mono-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'JetBrains Mono';font-weight:500;src:url(assets/jetbrains-mono/jetbrains-mono-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:500;src:url(assets/jetbrains-mono/jetbrains-mono-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Roboto Condensed';font-weight:700;src:url(assets/roboto-condensed/roboto-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Roboto Condensed';font-weight:700;src:url(assets/roboto-condensed/roboto-condensed-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Roboto Condensed';font-weight:800;src:url(assets/roboto-condensed/roboto-condensed-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Roboto Condensed';font-weight:800;src:url(assets/roboto-condensed/roboto-condensed-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+body{margin:0;background:#F7F7F5}
+a{color:#0B0B0B}a:hover{color:#555}
+button{font-family:inherit;color:inherit}
+</style>
+</head>
+<body>
+<div style="position: relative; overflow: hidden; min-height: 1400px; background: #F7F7F5; font-family: 'Inter Tight', system-ui, sans-serif; color: #0B0B0B; box-sizing: border-box; padding: 24px">
+<div aria-hidden="true" style="position: absolute; width: 560px; height: 560px; left: -220px; top: 160px; border-radius: 50%; background: #F2B9A0; filter: blur(150px); opacity: 0.55"></div>
+<div aria-hidden="true" style="position: absolute; width: 560px; height: 560px; right: -220px; top: 120px; border-radius: 50%; background: #F5D7B8; filter: blur(150px); opacity: 0.6"></div>
+
+<div style="position: relative; max-width: 1392px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 24px">
+
+<nav aria-label="Tools" style="flex: none; width: 56px; display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 4px">
+<div style="width: 44px; height: 44px; border-radius: 50%; background: #0B0B0B; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 15px; margin-bottom: 24px">lf</div>
+<button aria-label="Brand" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #D6D6D1; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="13.5" cy="6.5" r="1.5"/><circle cx="8.5" cy="7.5" r="1.5"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M12 2a10 10 0 1 0 0 20c1.1 0 2-.9 2-2 0-1.1.9-2 2-2h1a5 5 0 0 0 5-5C22 5.8 17.5 2 12 2z"/></svg></button>
+<button aria-label="Generate" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #D9F35B; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0B0B" stroke-width="1.6"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+<button aria-label="Check" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #D6D6D1; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg></button>
+<button aria-label="Shot list" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #D6D6D1; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></button>
+<div style="width: 44px; height: 44px; border-radius: 50%; background: #E2E1DC; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; margin-top: 40px">DS</div>
+</nav>
+
+<div style="flex: 999 1 900px; min-width: 0; display: flex; flex-direction: column; gap: 28px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; justify-content: space-between">
+<img src="assets/lookforge-logo-black.png" alt="lookforge" style="height: 24px; width: auto; display: block">
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 8px">
+<a href="01-brand.html" style="text-decoration: none; border: 1px solid #D6D6D1; background: rgba(255,255,255,0.5); color: #0B0B0B; padding: 10px 18px; border-radius: 999px; font-size: 14px">Brand</a>
+<a href="02-generate.html" style="text-decoration: none; background: #0B0B0B; color: #FFFFFF; padding: 11px 18px; border-radius: 999px; font-size: 14px">Generate</a>
+<a href="03-check.html" style="text-decoration: none; border: 1px solid #D6D6D1; background: rgba(255,255,255,0.5); color: #0B0B0B; padding: 10px 18px; border-radius: 999px; font-size: 14px">Check</a>
+<a href="#shotlist" style="text-decoration: none; border: 1px solid #D6D6D1; background: rgba(255,255,255,0.5); color: #0B0B0B; padding: 10px 18px; border-radius: 999px; font-size: 14px">Shot list</a>
+<a href="04-models.html" style="text-decoration: none; border: 1px solid #D6D6D1; background: rgba(255,255,255,0.5); color: #0B0B0B; padding: 10px 18px; border-radius: 999px; font-size: 14px">Models</a>
+</nav>
+<button style="display: flex; align-items: center; gap: 8px; border: 1px solid #0B0B0B; background: transparent; border-radius: 999px; padding: 9px 16px; font-size: 14px; cursor: pointer">Dune Supply<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+</header>
+
+<section style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 22px; padding: 56px 0 8px">
+<h1 style="margin: 0; font-size: 72px; line-height: 1; font-weight: 400; letter-spacing: -0.035em">Describe a shot</h1>
+<div style="display: flex; align-items: center; background: #ECEBE7; border-radius: 14px; padding: 4px 4px 4px 16px; gap: 14px">
+<span style="font-size: 14px; color: #5E5E5A; text-align: left; line-height: 1.25">Using Dune Supply<br>brand.yaml</span>
+<a href="01-brand.html" style="text-decoration: none; background: #0B0B0B; color: #FFFFFF; border-radius: 11px; padding: 12px 18px; font-size: 15px">Edit brand</a>
+</div>
+<p style="margin: 0; font-size: 15px; color: #5E5E5A">Prompts for 4 models, plus a shot list. <a href="#shotlist" style="color: #0B0B0B; text-decoration: none">See last result →</a></p>
+
+<form style="width: 100%; max-width: 760px; margin-top: 18px; background: #FFFFFF; border-radius: 22px; padding: 16px 16px 14px 20px; box-shadow: 0 18px 40px rgba(60,40,20,0.08); display: flex; flex-direction: column; gap: 12px; text-align: left">
+<label style="display: flex; align-items: center; gap: 12px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A3A37" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input aria-label="Describe a shot" value="Lookbook for the oversized hoodie, 6 frames, desert at dusk" style="flex: 1; border: 0; outline: none; font: inherit; font-size: 17px; background: transparent"></label>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap">
+<div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: #8A8A86"><span>+ Add references</span><span>Channel: Lookbook</span><span>Models: 4</span></div>
+<button type="submit" aria-label="Generate" style="width: 36px; height: 36px; border-radius: 50%; background: #0B0B0B; color: #FFFFFF; border: 0; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+</div>
+</form>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 18px; margin-top: 24px">
+<div role="tablist" aria-label="Model" style="display: flex; flex-wrap: wrap; gap: 36px; border-bottom: 1px solid #DEDDD8">
+<button role="tab" aria-selected="true" style="border: 0; background: transparent; padding: 0 0 12px; font-size: 16px; border-bottom: 2px solid #0B0B0B; margin-bottom: -1px; display: flex; gap: 8px; align-items: center">Midjourney <span style="background: #0B0B0B; color: #FFFFFF; border-radius: 999px; font-size: 11px; padding: 2px 7px">6</span></button>
+<button role="tab" aria-selected="false" style="border: 0; background: transparent; padding: 0 0 12px; font-size: 16px; color: #9A9A96; display: flex; gap: 8px; align-items: center">Flux <span style="background: #FFFFFF; color: #0B0B0B; border-radius: 999px; font-size: 11px; padding: 2px 7px">6</span></button>
+<button role="tab" aria-selected="false" style="border: 0; background: transparent; padding: 0 0 12px; font-size: 16px; color: #9A9A96; display: flex; gap: 8px; align-items: center">Gemini <span style="background: #FFFFFF; color: #0B0B0B; border-radius: 999px; font-size: 11px; padding: 2px 7px">6</span></button>
+<button role="tab" aria-selected="false" style="border: 0; background: transparent; padding: 0 0 12px; font-size: 16px; color: #9A9A96; display: flex; gap: 8px; align-items: center">GPT Image <span style="background: #FFFFFF; color: #0B0B0B; border-radius: 999px; font-size: 11px; padding: 2px 7px">6</span></button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<article style="background: #FFFFFF; border-radius: 30px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between"><span style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #E4E3DE; display: flex; align-items: center; justify-content: center; font-size: 13px">01</span><button aria-label="Copy frame 01" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #E4E3DE; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+<p style="margin: 0; font-size: 16px">Walking away · wide</p>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; color: #3A3A37">editorial lookbook photo, model in oversized charcoal hoodie walking away across rust dunes at dusk, hard low side sun, 35mm film grain --ar 4:5 --style raw</p>
+</article>
+<article style="background: #FFFFFF; border-radius: 30px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between"><span style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #E4E3DE; display: flex; align-items: center; justify-content: center; font-size: 13px">02</span><button aria-label="Copy frame 02" style="width: 40px; height: 40px; border-radius: 50%; border: 1px solid #E4E3DE; background: transparent; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+<p style="margin: 0; font-size: 16px">Fabric and hem · detail</p>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; color: #3A3A37">close-up of heavy cotton texture and raw hem against sand, hard raking light, visible grain, bone and rust tones, low angle --ar 4:5 --style raw</p>
+</article>
+<article style="border-radius: 30px; padding: 22px; display: flex; flex-direction: column; gap: 14px; background: linear-gradient(140deg, #7A3410 0%, #B5541C 55%, #E0894F 100%); color: #FFFFFF">
+<div style="display: flex; justify-content: space-between"><span style="width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.7); display: flex; align-items: center; justify-content: center; font-size: 13px">—</span><button aria-label="Copy negative prompt" style="width: 40px; height: 40px; border-radius: 50%; border: 0; background: #0B0B0B; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+<p style="margin: 0; font-size: 16px">Negative · from brand rules</p>
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; opacity: 0.92">--no neon green, magenta, electric blue, clean studio sweep, smiling to camera</p>
+</article>
+</div>
+</section>
+
+<section id="shotlist" style="background: #FFFFFF; border-radius: 30px; padding: 36px; margin-top: 8px">
+<div style="display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start">
+<div style="flex: 1 1 380px; min-width: 0; font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-weight: 800; text-transform: uppercase; font-size: 56px; line-height: 0.92; letter-spacing: -0.01em">
+<div style="display: flex; gap: 28px"><span style="width: 64px">01</span><span>Walking away</span></div>
+<div style="display: flex; gap: 28px"><span style="width: 64px">02</span><span>Fabric, hem</span></div>
+<div style="display: flex; gap: 28px"><span style="width: 64px">03</span><span>Hood up</span></div>
+<div style="display: flex; gap: 28px; color: #B8B7B1"><span style="width: 64px">04</span><span>Sand kick</span></div>
+<div style="display: flex; gap: 28px; color: #B8B7B1"><span style="width: 64px">05</span><span>Silhouette</span></div>
+<div style="display: flex; gap: 28px; color: #B8B7B1"><span style="width: 64px">06</span><span>Back print</span></div>
+</div>
+<div style="flex: 1 1 420px; min-width: 0; font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; font-weight: 700; text-transform: uppercase; font-size: 20px">
+<div style="display: flex; justify-content: space-between; border-bottom: 2px solid #0B0B0B; padding: 6px 0"><span>Channel</span><span>Lookbook</span></div>
+<div style="display: flex; justify-content: space-between; border-bottom: 2px solid #0B0B0B; padding: 6px 0"><span>Ratio</span><span>4:5</span></div>
+<div style="display: flex; justify-content: space-between; border-bottom: 2px solid #0B0B0B; padding: 6px 0"><span>Light</span><span>Hard low sun · 3200K</span></div>
+<div style="display: flex; justify-content: space-between; border-bottom: 2px solid #0B0B0B; padding: 6px 0"><span>Lens</span><span>35mm · f/2.8</span></div>
+<div style="display: flex; justify-content: space-between; border-bottom: 2px solid #0B0B0B; padding: 6px 0; margin-top: 28px"><span>Total frames</span><span>6</span></div>
+<div style="display: flex; gap: 8px; margin-top: 24px; font-family: 'Inter Tight', sans-serif; text-transform: none; font-weight: 400; font-size: 14px">
+<button style="background: #0B0B0B; color: #FFFFFF; border: 0; border-radius: 999px; padding: 11px 18px">Download CSV</button>
+<button style="background: transparent; border: 1px solid #D6D6D1; border-radius: 999px; padding: 10px 18px">Copy as Markdown</button>
+</div>
+</div>
+</div>
+<p style="margin: 28px 0 0; font-size: 11px; line-height: 1.3; color: #5E5E5A">Page 02<br>Shot list<br>Dune Supply × lookforge</p>
+</section>
+</div>
+</div>
+</div>
+</body>
+</html>

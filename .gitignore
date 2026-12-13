@@ -1,0 +1,22 @@
+# Project handoff file: never committed
+LOOKFORGE-DEVIR.md
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+dist-web/
+web/dist/
+coverage/
+out/
+
+# Tooling
+.vercel/
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
