@@ -2,20 +2,22 @@ import type { ChannelVariant } from "../presets/channels.js";
 import { ratioValue } from "../presets/channels.js";
 import type { Brand } from "../schema/index.js";
 import {
+  colorCoverage,
   deltaE,
   hexToLab,
   samplePixels,
   type DominantColor,
+  type Lab,
   type Pixels,
 } from "./color.js";
 
 /**
- * The three checks that need no AI. Pure functions of pixels and brand data, so the
+ * The checks that need no AI. Pure functions of pixels and brand data, so the
  * web app can run them unchanged. The numbers below are lookforge's own heuristics:
  * they are tuned for "obviously fine" versus "obviously off", not for fine judgement.
  */
 
-export type CriterionId = "palette" | "light" | "framing" | "exposure";
+export type CriterionId = "palette" | "light" | "framing" | "resolution" | "exposure";
 
 const clamp = (n: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -51,14 +53,23 @@ export interface PaletteCheck {
   unchecked: string[];
 }
 
-/** A dominant color counts as a forbidden color when it is this close, in delta E. */
-const FORBIDDEN_DELTA = 10;
-/** And only when it covers at least this much of the picture. */
-const FORBIDDEN_MIN_SHARE = 0.05;
+/** Default for `scoring.forbiddenDeltaE`: a pixel this close (CIEDE2000) to a forbidden color counts as it. */
+export const DEFAULT_FORBIDDEN_DELTA = 20;
+/** A forbidden color covering more than this share of the picture holds the image at "fix". */
+export const FORBIDDEN_MIN_SHARE = 0.02;
+/** The overall score of such an image is capped here. */
+export const FORBIDDEN_SCORE_CAP = 60;
 const FORBIDDEN_PENALTY = 15;
 
-/** Score is 100 minus the average distance: one point per delta E, minus 15 per forbidden color. */
-export function scorePalette(dominant: DominantColor[], brand: Brand): PaletteCheck {
+/** How close counts as forbidden, from `scoring.forbiddenDeltaE` in brand.yaml. */
+export const forbiddenDeltaOf = (brand: Brand): number => brand.scoring?.forbiddenDeltaE ?? DEFAULT_FORBIDDEN_DELTA;
+
+/**
+ * Score is 100 minus the average distance: one point per delta E, minus 15 per forbidden color.
+ * With `pixels` the forbidden colors are measured on the whole picture; without them
+ * (unit tests, callers that only have the dominant colors) on the dominant colors alone.
+ */
+export function scorePalette(dominant: DominantColor[], brand: Brand, pixels?: Pixels): PaletteCheck {
   const colors = brand.palette.colors.map((c) => ({ name: c.name, hex: c.hex, lab: hexToLab(c.hex) }));
   const matches: PaletteMatch[] = dominant.map((d) => {
     const lab = hexToLab(d.hex);
@@ -77,28 +88,40 @@ export function scorePalette(dominant: DominantColor[], brand: Brand): PaletteCh
   const weight = matches.reduce((sum, m) => sum + m.share, 0);
   const meanDeltaE = weight === 0 ? 0 : matches.reduce((sum, m) => sum + m.deltaE * m.share, 0) / weight;
 
+  const threshold = forbiddenDeltaOf(brand);
+  const keep: Lab[] = colors.map((c) => c.lab);
   const forbiddenHits: ForbiddenHit[] = [];
   const unchecked: string[] = [];
-  for (const f of brand.palette.forbidden) {
-    if (!f.hex) {
-      unchecked.push(f.name);
-      continue;
-    }
-    const flab = hexToLab(f.hex);
-    for (const m of matches) {
-      if (m.share < FORBIDDEN_MIN_SHARE) continue;
-      const delta = deltaE(hexToLab(m.hex), flab);
-      // A color that is closer to the brand's own palette is not a forbidden one.
-      if (delta < FORBIDDEN_DELTA && delta < m.deltaE) {
-        forbiddenHits.push({ name: f.name, hex: f.hex, found: m.hex, share: m.share, deltaE: delta });
-      }
-    }
-  }
+  const withHex = brand.palette.forbidden.flatMap((f) => (f.hex ? [{ name: f.name, hex: f.hex, lab: hexToLab(f.hex) }] : []));
+  for (const f of brand.palette.forbidden) if (!f.hex) unchecked.push(f.name);
+
+  const covered = pixels
+    ? colorCoverage(pixels, withHex.map((f) => f.lab), threshold, keep)
+    : withHex.map((f) => {
+        // Only the dominant colors are known: count the ones that sit close to the forbidden color.
+        let share = 0;
+        let found: { hex: string; share: number } | undefined;
+        for (const m of matches) {
+          const delta = deltaE(hexToLab(m.hex), f.lab);
+          if (delta < threshold && delta < m.deltaE) {
+            share += m.share;
+            if (!found || m.share > found.share) found = { hex: m.hex, share: m.share };
+          }
+        }
+        return { share, ...(found ? { mean: found.hex } : {}) };
+      });
+  withHex.forEach((f, i) => {
+    const c = covered[i];
+    if (!c || c.share <= FORBIDDEN_MIN_SHARE) return;
+    const found = c.mean ?? f.hex;
+    forbiddenHits.push({ name: f.name, hex: f.hex, found, share: c.share, deltaE: deltaE(hexToLab(found), f.lab) });
+  });
+  forbiddenHits.sort((a, b) => b.share - a.share);
 
   const score = Math.round(clamp(100 - meanDeltaE - FORBIDDEN_PENALTY * forbiddenHits.length));
   const parts = [`Dominant colors sit ΔE ${one(meanDeltaE)} from the palette on average.`];
   for (const h of forbiddenHits) {
-    parts.push(`Forbidden color "${h.name}" (${h.hex}) shows up as ${h.found}, ${pct(h.share)} of the picture.`);
+    parts.push(`Forbidden color "${h.name}" (${h.hex}) covers ${pct(h.share)} of the picture (seen as ${h.found}).`);
   }
   return { score, reason: parts.join(" "), dominant: matches, meanDeltaE, forbiddenHits, unchecked };
 }
@@ -240,21 +263,13 @@ export function scoreFraming(width: number, height: number, variants: ChannelVar
   }
 
   const longEdge = Math.max(width, height);
-  const ratioScore = clamp(100 - bestOff * 500);
-  const sizeScore = clamp((100 * longEdge) / best.minLongEdge);
   const findings: string[] = [];
   if (bestOff > 0.01) {
     findings.push(`Shape is ${width}×${height} (${one(actual)}:1), ${pct(bestOff)} away from ${best.ratio}.`);
   }
-  if (longEdge < best.minLongEdge) {
-    findings.push(`Long edge is ${longEdge}px, the ${best.label} deliverable needs at least ${best.minLongEdge}px.`);
-  }
   return {
-    score: Math.round(Math.min(ratioScore, sizeScore)),
-    reason:
-      findings.length > 0
-        ? findings.join(" ")
-        : `${width}×${height} fits ${best.ratio} for ${best.label} (at least ${best.minLongEdge}px on the long edge).`,
+    score: Math.round(clamp(100 - bestOff * 500)),
+    reason: findings.length > 0 ? findings.join(" ") : `${width}×${height} fits ${best.ratio} for ${best.label}.`,
     variantId: best.id,
     variantLabel: best.label,
     ratio: best.ratio,
@@ -264,6 +279,38 @@ export function scoreFraming(width: number, height: number, variants: ChannelVar
     ratioOff: bestOff,
     longEdge,
     minLongEdge: best.minLongEdge,
+    findings,
+  };
+}
+
+/* -------------------------------------------------------------- resolution */
+
+export interface ResolutionCheck {
+  score: number;
+  reason: string;
+  variantLabel: string;
+  width: number;
+  height: number;
+  longEdge: number;
+  minLongEdge: number;
+  findings: string[];
+}
+
+/** Long edge against the minimum size of the deliverable that framing picked. */
+export function scoreResolution(framing: FramingCheck): ResolutionCheck {
+  const { longEdge, minLongEdge, variantLabel, width, height } = framing;
+  const findings: string[] = [];
+  if (longEdge < minLongEdge) {
+    findings.push(`Long edge is ${longEdge}px, the ${variantLabel} deliverable needs at least ${minLongEdge}px.`);
+  }
+  return {
+    score: Math.round(clamp((100 * longEdge) / minLongEdge)),
+    reason: findings.length > 0 ? findings.join(" ") : `${longEdge}px on the long edge, ${variantLabel} needs at least ${minLongEdge}px.`,
+    variantLabel,
+    width,
+    height,
+    longEdge,
+    minLongEdge,
     findings,
   };
 }

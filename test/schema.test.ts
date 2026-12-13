@@ -84,9 +84,18 @@ describe("schema", () => {
     data.scoring = {};
     const { brand } = ok(validateBrand(data));
     expect(brand.scoring).toEqual({
-      weights: { palette: 1, light: 1, framing: 1, exposure: 1 },
+      weights: { palette: 1, light: 1, framing: 1, resolution: 1, exposure: 1 },
       thresholds: { onBrand: 85, fix: 60 },
+      forbiddenDeltaE: 20,
     });
+  });
+
+  it("lets brand.yaml set the forbidden color tolerance, within 1 to 50", () => {
+    const data = raw();
+    data.scoring = { forbiddenDeltaE: 12 };
+    expect(ok(validateBrand(data)).brand.scoring?.forbiddenDeltaE).toBe(12);
+    data.scoring = { forbiddenDeltaE: 0 };
+    expect(issues(validateBrand(data)).map((i) => i.path)).toContain("scoring.forbiddenDeltaE");
   });
 
   it("lets brand.yaml change weights and thresholds", () => {

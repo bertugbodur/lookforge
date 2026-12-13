@@ -139,9 +139,15 @@ const scoring = z
         palette: z.number().positive().default(1),
         light: z.number().positive().default(1),
         framing: z.number().positive().default(1),
+        resolution: z.number().positive().default(1),
         exposure: z.number().positive().default(1),
       })
       .prefault({}),
+    /**
+     * How close a color in a render has to be to a forbidden color to count as it,
+     * as CIEDE2000 delta E. 20 catches a lighter or duller version of the same hue.
+     */
+    forbiddenDeltaE: z.number().min(1).max(50).default(20),
     thresholds: z
       .strictObject({
         /** Score at or above this is "on brand". */

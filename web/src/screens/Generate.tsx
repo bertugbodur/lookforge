@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { ADAPTERS } from "@core/adapters/index.js";
 import { renderShotlistCsv, renderShotlistMarkdown } from "@core/generate/shotlist.js";
 import type { ImageModelId } from "@core/generate/types.js";
@@ -22,6 +22,49 @@ const mono: CSSProperties = { fontFamily: "'JetBrains Mono', monospace" };
 
 async function copy(text: string, what: string) {
   toast((await copyText(text)) ? `${what} copied.` : "Copy was blocked by the browser. Select the text and copy it by hand.");
+}
+
+/** One prompt: the first 5 lines, a "Show full" toggle under them, and a copy button that always takes the whole text. */
+function PromptCard({ number, title, prompt }: { number: number; title: string; prompt: string }) {
+  const [open, setOpen] = useState(false);
+  const [cut, setCut] = useState(false);
+  const text = useRef<HTMLParagraphElement>(null);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = text.current;
+      if (el && !open) setCut(el.scrollHeight > el.clientHeight + 1);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [prompt, open]);
+
+  const clamp: CSSProperties = open ? {} : { display: "-webkit-box", WebkitLineClamp: 5, WebkitBoxOrient: "vertical", overflow: "hidden" };
+  return (
+    <article style={cardBase}>
+      <div style={{ display: "flex", justifyContent: "space-between" }}>
+        <span style={circle}>{pad2(number)}</span>
+        <button aria-label={`Copy frame ${pad2(number)}`} onClick={() => copy(prompt, `Frame ${pad2(number)}`)} style={{ ...circle, background: "transparent" }}>
+          <Icon name="copy" size={15} width={1.8} />
+        </button>
+      </div>
+      <p style={{ margin: 0, fontSize: 16 }}>{title}</p>
+      <p ref={text} style={{ margin: 0, ...mono, fontSize: 12, lineHeight: 1.6, color: "#3A3A37", overflowWrap: "anywhere", ...clamp }}>
+        {prompt}
+      </p>
+      {cut || open ? (
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          style={{ alignSelf: "flex-start", border: 0, background: "transparent", padding: 0, fontSize: 13, textDecoration: "underline", color: "#0B0B0B" }}
+        >
+          {open ? "Show less" : "Show full"}
+        </button>
+      ) : null}
+    </article>
+  );
 }
 
 function ModelsChip() {
@@ -201,21 +244,7 @@ export default function GenerateScreen() {
             <div className="g3">
               {prompts.map((p) => {
                 const shot = variant.shots.find((s) => s.index === p.shot);
-                return (
-                  <article key={`${p.model}-${p.shot}`} style={cardBase}>
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
-                      <span style={circle}>{pad2(p.shot)}</span>
-                      <button aria-label={`Copy frame ${pad2(p.shot)}`} onClick={() => copy(p.prompt, `Frame ${pad2(p.shot)}`)} style={{ ...circle, background: "transparent" }}>
-                        <Icon name="copy" size={15} width={1.8} />
-                      </button>
-                    </div>
-                    <p style={{ margin: 0, fontSize: 16 }}>
-                      {p.title}
-                      {shot ? ` · ${shot.framing}` : ""}
-                    </p>
-                    <p style={{ margin: 0, ...mono, fontSize: 12, lineHeight: 1.6, color: "#3A3A37", overflowWrap: "anywhere" }}>{p.prompt}</p>
-                  </article>
-                );
+                return <PromptCard key={`${variant.id}-${p.model}-${p.shot}`} number={p.shot} title={`${p.title}${shot ? ` · ${shot.framing}` : ""}`} prompt={p.prompt} />;
               })}
               <article style={{ borderRadius: 30, padding: 22, display: "flex", flexDirection: "column", gap: 14, background: tone.background, color: tone.text }}>
                 <div style={{ display: "flex", justifyContent: "space-between" }}>

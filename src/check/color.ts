@@ -127,6 +127,53 @@ export function samplePixels(
   return seen;
 }
 
+export interface Coverage {
+  /** Share of the sampled pixels that look like the target, 0 to 1. */
+  share: number;
+  /** Average color of those pixels, when there are any. */
+  mean?: string;
+}
+
+/**
+ * How much of the picture looks like each target color. A pixel counts for a target
+ * when it is within `threshold` delta E (CIEDE2000) of it and no closer to any of the
+ * `keep` colors (the brand's own palette), so a brand color is never read as forbidden.
+ * Pixels are grouped into 4096 buckets first, so this stays fast on large images.
+ */
+export function colorCoverage(pixels: Pixels, targets: Lab[], threshold: number, keep: Lab[] = []): Coverage[] {
+  const bins = new Map<number, { n: number; r: number; g: number; b: number }>();
+  const total = samplePixels(pixels, (r, g, b) => {
+    const key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+    const bin = bins.get(key);
+    if (bin) {
+      bin.n++;
+      bin.r += r;
+      bin.g += g;
+      bin.b += b;
+    } else bins.set(key, { n: 1, r, g, b });
+  });
+  const sums = targets.map(() => ({ n: 0, r: 0, g: 0, b: 0 }));
+  if (total > 0) {
+    for (const bin of bins.values()) {
+      const lab = rgbToLab([bin.r / bin.n, bin.g / bin.n, bin.b / bin.n]);
+      const nearestKept = keep.reduce((best, k) => Math.min(best, deltaE(lab, k)), Number.POSITIVE_INFINITY);
+      targets.forEach((t, i) => {
+        const d = deltaE(lab, t);
+        if (d >= threshold || d >= nearestKept) return;
+        const s = sums[i]!;
+        s.n += bin.n;
+        s.r += bin.r;
+        s.g += bin.g;
+        s.b += bin.b;
+      });
+    }
+  }
+  return sums.map((s) => ({
+    share: total === 0 ? 0 : s.n / total,
+    ...(s.n > 0 ? { mean: rgbToHex([s.r / s.n, s.g / s.n, s.b / s.n]) } : {}),
+  }));
+}
+
 export interface DominantColor {
   hex: string;
   /** Share of the sampled pixels, 0 to 1. */

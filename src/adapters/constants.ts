@@ -9,9 +9,16 @@
 export const CONSTANTS_VERIFIED_ON = "2026-12-13";
 
 export const MIDJOURNEY = {
-  /** Version flag. [unconfirmed] "--v 9" follows the documented "--v/--version" rule; the V9 page was only seen through search summaries. */
+  /**
+   * Version flag. Confirmed 2026-12-13: the Version page says V9 is the current default and
+   * that a version is chosen with "--v <number>" (or "--version"), so "--v 9" is correct.
+   * The pages answer our fetcher with HTTP 403, so this was read from the docs' search excerpts.
+   */
   versionFlag: "--v 9",
-  /** Raw style flag. [unconfirmed] The parameter chart lists "--raw" for V7, V8.x and V9; "--style raw" is only confirmed for V5/V6. */
+  /**
+   * Raw mode flag. Confirmed 2026-12-13: the Version page's feature chart ticks Raw for
+   * V7, V8.1/V8.2 and V9, and the Raw page gives "--raw". ("--style raw" is the V5/V6 form.)
+   */
   rawFlag: "--raw",
   /** Prompts longer than this are auto-shortened by V8.x (V9 allows 4096). */
   softPromptLimit: 1024,

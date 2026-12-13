@@ -23,6 +23,7 @@ import {
   scoreExposure,
   scoreFraming,
   scorePalette,
+  scoreResolution,
   scoringOf,
   statusOf,
   visionCheck,
@@ -161,7 +162,11 @@ describe("palette score", () => {
   });
 
   it("ignores a forbidden color that covers almost nothing", () => {
-    expect(scorePalette([{ hex: "#B5541C", share: 0.96 }, { hex: "#39FF14", share: 0.03 }], brand).forbiddenHits).toEqual([]);
+    expect(scorePalette([{ hex: "#B5541C", share: 0.985 }, { hex: "#39FF14", share: 0.015 }], brand).forbiddenHits).toEqual([]);
+  });
+
+  it("flags a forbidden color above 2% of the picture", () => {
+    expect(scorePalette([{ hex: "#B5541C", share: 0.97 }, { hex: "#39FF14", share: 0.03 }], brand).forbiddenHits).toHaveLength(1);
   });
 
   it("lists forbidden colors given by name only as unchecked", () => {
@@ -236,11 +241,11 @@ describe("framing score", () => {
     expect(f.reason).toContain("fits 1:1");
   });
 
-  it("scales the score down for a small picture and says so", () => {
+  it("leaves size to the resolution check: a small picture of the right shape still frames fine", () => {
     const n = packshot!.minLongEdge;
     const f = scoreFraming(n / 2, n / 2, [packshot!]);
-    expect(f.score).toBe(50);
-    expect(f.findings.join(" ")).toContain(`needs at least ${n}px`);
+    expect(f.score).toBe(100);
+    expect(f.findings).toEqual([]);
   });
 
   it("fails the wrong shape", () => {
@@ -260,6 +265,23 @@ describe("framing score", () => {
   it("tolerates a one percent difference", () => {
     const f = scoreFraming(2000, 2515, resolveChannel("ecom/on-model-half"));
     expect(f.findings.join(" ")).not.toContain("away from");
+  });
+});
+
+describe("resolution score", () => {
+  const [packshot] = resolveChannel("ecom/packshot");
+
+  it("is 100 at the minimum size and scales down below it", () => {
+    const n = packshot!.minLongEdge;
+    expect(scoreResolution(scoreFraming(n, n, [packshot!])).score).toBe(100);
+    const small = scoreResolution(scoreFraming(n / 2, n / 2, [packshot!]));
+    expect(small.score).toBe(50);
+    expect(small.findings.join(" ")).toContain(`needs at least ${n}px`);
+  });
+
+  it("does not punish a picture for being larger than needed", () => {
+    const n = packshot!.minLongEdge;
+    expect(scoreResolution(scoreFraming(n * 2, n * 2, [packshot!])).score).toBe(100);
   });
 });
 
@@ -288,8 +310,9 @@ describe("scoring", () => {
     const brand: Brand = {
       ...base,
       scoring: {
-        weights: { palette: 3, light: 1, framing: 1, exposure: 1 },
+        weights: { palette: 3, light: 1, framing: 1, resolution: 1, exposure: 1 },
         thresholds: { onBrand: 95, fix: 50 },
+        forbiddenDeltaE: 20,
       },
     };
     const scoring = scoringOf(brand);
@@ -394,7 +417,7 @@ describe("checkImage", () => {
 
   it("runs local checks only without a model", async () => {
     const r = await checkImage({ brand, file: "a.png", pixels: px, variants });
-    expect(r.criteria.map((c) => c.id)).toEqual(["palette", "framing", "exposure"]);
+    expect(r.criteria.map((c) => c.id)).toEqual(["palette", "framing", "resolution", "exposure"]);
     expect(r.vision).toBeUndefined();
     expect(r.width).toBe(200);
   });
@@ -402,7 +425,7 @@ describe("checkImage", () => {
   it("adds the model's light score and rule verdicts", async () => {
     const reply = JSON.stringify({ light: { score: 90, reason: "good" }, rules: [{ i: 1, verdict: "fail", reason: "nope" }] });
     const r = await checkImage({ brand, file: "a.png", pixels: px, variants, model: { provider: fakeProvider(reply), image: IMG } });
-    expect(r.criteria.map((c) => c.id)).toEqual(["palette", "light", "framing", "exposure"]);
+    expect(r.criteria.map((c) => c.id)).toEqual(["palette", "light", "framing", "resolution", "exposure"]);
     expect(r.criteria[1]).toMatchObject({ source: "model", score: 90 });
     expect(r.fixes.some((f) => f.includes("nope"))).toBe(true);
   });
@@ -416,7 +439,7 @@ describe("checkImage", () => {
       model: { provider: fakeProvider(() => { throw new Error("custom: HTTP 500"); }), image: IMG },
     });
     expect(r.visionError).toBe("custom: HTTP 500");
-    expect(r.criteria).toHaveLength(3);
+    expect(r.criteria).toHaveLength(4);
     expect(renderImageMarkdown("Dune Supply", "ecom", r)).toContain("The model did not answer: custom: HTTP 500");
   });
 
@@ -447,7 +470,7 @@ describe("reports", () => {
     const json = JSON.parse(renderImageJson("Dune Supply", "ecom", r)) as ImageReport & { tool: string };
     expect(json.tool).toBe("lookforge");
     expect(json.score).toBe(r.score);
-    expect(json.criteria).toHaveLength(3);
+    expect(json.criteria).toHaveLength(4);
   });
 
   it("counts a batch and lists it in a summary table", async () => {
@@ -640,3 +663,96 @@ describe("check command", () => {
     expect(err[0]).toMatch(/not valid.*lookforge validate/);
   });
 });
+
+describe("forbidden colors on the whole picture", () => {
+  const brand = brandOf("dune-supply"); // forbids neon green, magenta, electric blue (#0A5CFF)
+  const variants = resolveChannel("ecom/on-model-half");
+  const W = 200;
+  const H = 250;
+  const rust = hexToRgb("#B5541C");
+
+  /** A brand-colored picture with `share` of it covered by `hex`. */
+  const withPatch = (hex: string, share: number): Pixels => {
+    const [r, g, b] = hexToRgb(hex);
+    return image(W, H, (_x, y) => (y < H * share ? [r, g, b] : rust));
+  };
+
+  it("measures ΔE2000 coverage, and a lighter blue still counts as electric blue", () => {
+    const hits = scorePalette(dominantColors(solid("#3B7BFF"), 5), brand, solid("#3B7BFF")).forbiddenHits;
+    expect(hits.map((h) => h.name)).toEqual(["electric blue"]);
+    expect(hits[0]!.share).toBeGreaterThan(0.95);
+    expect(deltaE(hexToLab("#3B7BFF"), hexToLab("#0A5CFF"))).toBeGreaterThan(10);
+    expect(deltaE(hexToLab("#3B7BFF"), hexToLab("#0A5CFF"))).toBeLessThan(20);
+  });
+
+  it("marks an image dominated by #3B7BFF as electric blue and holds it at fix", async () => {
+    const r = await checkImage({ brand, file: "blue.png", pixels: image(W, H, () => [0x3b, 0x7b, 0xff]), variants });
+    expect(r.palette.forbiddenHits.map((h) => h.name)).toEqual(["electric blue"]);
+    expect(r.fixes[0]).toContain("electric blue");
+    expect(r.status).toBe("fix");
+    expect(r.score).toBeLessThanOrEqual(60);
+  });
+
+  it("holds a picture with 25% magenta at fix, with a score of at most 60", async () => {
+    const r = await checkImage({ brand, file: "magenta.png", pixels: withPatch("#FF00FF", 0.25), variants });
+    expect(r.palette.forbiddenHits.map((h) => h.name)).toEqual(["magenta"]);
+    expect(r.palette.forbiddenHits[0]!.share).toBeCloseTo(0.25, 1);
+    expect(r.status).toBe("fix");
+    expect(r.score).toBeLessThanOrEqual(60);
+    expect(r.held).toContain("magenta");
+  });
+
+  it("keeps the cap for a good score: without the patch the same picture is on brand", async () => {
+    const clean = await checkImage({ brand, file: "ok.png", pixels: image(W, H, () => rust), variants });
+    expect(clean.palette.forbiddenHits).toEqual([]);
+    expect(clean.score).toBeGreaterThan(60);
+  });
+
+  it("ignores a forbidden color at or under 2% and flags it just above", async () => {
+    const small = await checkImage({ brand, file: "a.png", pixels: withPatch("#FF00FF", 0.015), variants });
+    expect(small.palette.forbiddenHits).toEqual([]);
+    const larger = await checkImage({ brand, file: "b.png", pixels: withPatch("#FF00FF", 0.04), variants });
+    expect(larger.palette.forbiddenHits.map((h) => h.name)).toEqual(["magenta"]);
+    expect(larger.status).toBe("fix");
+  });
+
+  it("reads the tolerance from brand.yaml (scoring.forbiddenDeltaE)", () => {
+    const px = solid("#3B7BFF");
+    const strict: Brand = { ...brand, scoring: { ...scoringShape(), forbiddenDeltaE: 10 } };
+    const loose: Brand = { ...brand, scoring: { ...scoringShape(), forbiddenDeltaE: 20 } };
+    expect(scorePalette(dominantColors(px, 5), strict, px).forbiddenHits).toEqual([]);
+    expect(scorePalette(dominantColors(px, 5), loose, px).forbiddenHits).toHaveLength(1);
+  });
+
+  it("does not read a brand color as forbidden", () => {
+    const px = image(W, H, () => hexToRgb("#E0632A"));
+    expect(scorePalette(dominantColors(px, 5), brand, px).forbiddenHits).toEqual([]);
+  });
+
+  it("orders the fixes: forbidden color, ratio, palette, exposure, resolution", async () => {
+    // Magenta patch, wrong shape, tiny, flat: every kind of problem at once.
+    const [mr, mg, mb] = hexToRgb("#FF00FF");
+    const px = image(160, 100, (_x, y) => (y < 30 ? [mr, mg, mb] : [128, 128, 128]));
+    const r = await checkImage({ brand, file: "all.png", pixels: px, variants });
+    const at = (needle: RegExp) => r.fixes.findIndex((f) => needle.test(f));
+    const order = [/Forbidden color/, /Shape is/, /Colors drift/, /(Flatter|Harsher|Too dark|Too bright|Crushed|Blown)/, /Long edge is/].map(at);
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("lists resolution as its own criterion", async () => {
+    const r = await checkImage({ brand, file: "r.png", pixels: image(200, 250, () => rust), variants });
+    const row = r.criteria.find((c) => c.id === "resolution");
+    expect(row?.label).toBe("Resolution");
+    expect(row?.score).toBeLessThan(100);
+    expect(r.criteria.find((c) => c.id === "framing")?.score).toBe(100);
+  });
+});
+
+function scoringShape(): NonNullable<Brand["scoring"]> {
+  return {
+    weights: { palette: 1, light: 1, framing: 1, resolution: 1, exposure: 1 },
+    thresholds: { onBrand: 85, fix: 60 },
+    forbiddenDeltaE: 20,
+  };
+}

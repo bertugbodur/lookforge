@@ -2,13 +2,17 @@ import type { ChannelVariant } from "../presets/channels.js";
 import type { Brand } from "../schema/index.js";
 import { dominantColors, type Pixels } from "./color.js";
 import {
+  FORBIDDEN_SCORE_CAP,
   scoreExposure,
   scoreFraming,
   scorePalette,
+  scoreResolution,
   type CriterionId,
   type ExposureCheck,
+  type ForbiddenHit,
   type FramingCheck,
   type PaletteCheck,
+  type ResolutionCheck,
 } from "./criteria.js";
 
 /** Pure: no Node APIs, so the web app can import it unchanged. */
@@ -39,6 +43,7 @@ export function scoringOf(brand: Brand): Scoring {
       palette: s?.weights.palette ?? 1,
       light: s?.weights.light ?? 1,
       framing: s?.weights.framing ?? 1,
+      resolution: s?.weights.resolution ?? 1,
       exposure: s?.weights.exposure ?? 1,
     },
     onBrand: s?.thresholds.onBrand ?? 85,
@@ -71,21 +76,25 @@ export interface LocalResult {
   palette: PaletteCheck;
   exposure: ExposureCheck;
   framing: FramingCheck;
+  resolution: ResolutionCheck;
   criteria: Criterion[];
 }
 
 /** The checks that need no model, in the order the report lists them. */
 export function runLocalChecks(pixels: Pixels, brand: Brand, variants: ChannelVariant[]): LocalResult {
-  const palette = scorePalette(dominantColors(pixels, 5), brand);
+  const palette = scorePalette(dominantColors(pixels, 5), brand, pixels);
   const framing = scoreFraming(pixels.width, pixels.height, variants);
+  const resolution = scoreResolution(framing);
   const exposure = scoreExposure(pixels, brand);
   return {
     palette,
     framing,
+    resolution,
     exposure,
     criteria: [
       { id: "palette", label: "Palette match", score: palette.score, reason: palette.reason, source: "local" },
       { id: "framing", label: `Framing ${framing.ratio}`, score: framing.score, reason: framing.reason, source: "local" },
+      { id: "resolution", label: "Resolution", score: resolution.score, reason: resolution.reason, source: "local" },
       { id: "exposure", label: "Exposure", score: exposure.score, reason: exposure.reason, source: "local" },
     ],
   };
@@ -100,21 +109,28 @@ export interface Verdict {
 }
 
 /**
- * Puts local and model criteria together. A model that says a brand rule is
- * broken keeps the image out of "on brand", whatever the average says.
+ * Puts local and model criteria together. Two things hold an image back from "on brand",
+ * whatever the average says: a forbidden color over the share limit (always "fix", score
+ * at most 60) and a brand rule the model says is broken (held at "fix").
  */
 export function assess(
   brand: Brand,
   criteria: Criterion[],
   brokenRules: string[] = [],
+  forbiddenHits: ForbiddenHit[] = [],
 ): Verdict {
   const scoring = scoringOf(brand);
-  const order: CriterionId[] = ["palette", "light", "framing", "exposure"];
+  const order: CriterionId[] = ["palette", "light", "framing", "resolution", "exposure"];
   const sorted = [...criteria].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
-  const score = combine(sorted, scoring);
+  let score = combine(sorted, scoring);
   let status = statusOf(score, scoring);
   let held: string | undefined;
-  if (status === "on brand" && brokenRules.length > 0) {
+  if (forbiddenHits.length > 0) {
+    score = Math.min(score, FORBIDDEN_SCORE_CAP);
+    status = "fix";
+    const worst = forbiddenHits.reduce((a, b) => (b.share > a.share ? b : a));
+    held = `Held at "fix": forbidden color "${worst.name}" covers ${Math.round(worst.share * 100)}% of the picture.`;
+  } else if (status === "on brand" && brokenRules.length > 0) {
     status = "fix";
     held = `Held at "fix": the model says ${brokenRules.length === 1 ? "a brand rule is" : `${brokenRules.length} brand rules are`} broken.`;
   }

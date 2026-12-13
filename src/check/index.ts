@@ -50,7 +50,7 @@ export async function checkImage(input: CheckImageInput): Promise<ImageReport> {
   }
 
   const broken = vision?.rules.filter((r) => r.verdict === "fail").map((r) => r.statement) ?? [];
-  const verdict = assess(brand, criteria, broken);
+  const verdict = assess(brand, criteria, broken, local.palette.forbiddenHits);
   return {
     file: input.file,
     width: pixels.width,
@@ -59,9 +59,16 @@ export async function checkImage(input: CheckImageInput): Promise<ImageReport> {
     status: verdict.status,
     ...(verdict.held ? { held: verdict.held } : {}),
     criteria: verdict.criteria,
-    fixes: collectFixes({ palette: local.palette, framing: local.framing, exposure: local.exposure, vision }),
+    fixes: collectFixes({
+      palette: local.palette,
+      framing: local.framing,
+      resolution: local.resolution,
+      exposure: local.exposure,
+      vision,
+    }),
     palette: local.palette,
     framing: local.framing,
+    resolution: local.resolution,
     exposure: local.exposure,
     ...(vision ? { vision } : {}),
     ...(visionError ? { visionError } : {}),

@@ -35,7 +35,7 @@ To run the web app from the source: `npm run web:dev` (development) or `npm run 
 
 ## Screenshots
 
-All screenshots use the fictional example brand `examples/dune-supply`. The Check screen is shown with plain gradient placeholders standing in for renders, not real photos.
+All screenshots use the fictional example brand `examples/dune-supply`. The Check screen is shown with plain color and gradient placeholders standing in for renders, not real photos.
 
 | Brand | Generate |
 | --- | --- |
@@ -65,9 +65,9 @@ Parameters: model: flux-3.1-image · aspect_ratio: 4:5
 
 | Image | Score | Status | Main issue |
 | --- | --- | --- | --- |
-| placeholder-01.png | 91 | on brand | Flatter than hard light: contrast spread is 42%, expected 50% to 92%. |
-| placeholder-02.png | 90 | on brand | Flatter than hard light: contrast spread is 35%, expected 50% to 92%. |
-| placeholder-03.png | 53 | off | Shape is 1600×900 (1.8:1), 122% away from 4:5. |
+| placeholder-01.png | 93 | on brand | Colors drift from the palette (ΔE 16.8 on average). |
+| placeholder-02.png | 92 | on brand | Flatter than hard light: contrast spread is 35%, expected 50% to 92%. |
+| placeholder-03.png | 56 | fix | Forbidden color "neon green" (#39FF14) covers 23% of the picture, seen as #04CA1E. |
 
 ## Bring your own model
 
@@ -149,8 +149,10 @@ Checks rendered images against the brand and writes a report per image plus a su
 
 | Criterion | What it measures |
 | --- | --- |
-| Palette match | The main colors of the picture against the brand palette, as CIEDE2000 delta E. The score is 100 minus the average delta E. A forbidden color that covers 5% or more takes 15 points off and is named in the report. |
-| Framing | Image shape against the channel's ratio, and the long edge against the channel's minimum size. The score is the worse of the two. When a channel has several deliverables (ecom has three), the closest ratio is used. |
+| Palette match | The main colors of the picture against the brand palette, as CIEDE2000 delta E. The score is 100 minus the average delta E, minus 15 for each forbidden color found. |
+| Forbidden colors | Any part of the picture within delta E 20 of a forbidden color's hex, and no closer to one of your palette colors, counts as that color (change the 20 with `scoring.forbiddenDeltaE`). If it covers more than 2% of the picture, the image is held at "fix" and its score is capped at 60, whatever the other criteria say. |
+| Framing | Image shape against the channel's ratio. When a channel has several deliverables (ecom has three), the closest ratio is used. |
+| Resolution | The long edge against the channel's minimum size. A bigger picture than needed is not punished. |
 | Exposure | Average brightness, crushed shadows, blown highlights and contrast spread, judged against the brand's `lighting.hardness` (hard light is allowed deeper shadows and more contrast than soft light). |
 
 **With `--model`** the image is resized and sent to the vision model you connected, with your brand rules, and nowhere else. It scores **Light** (direction, hardness, temperature, mood) and gives a pass/fail/unclear for each `do`, `dont`, composition rule, forbidden color and avoided pose. A rule marked "fail" keeps the image from counting as "on brand". If the model does not answer, the report says so and the local result stands.
@@ -159,8 +161,9 @@ Checks rendered images against the brand and writes a report per image plus a su
 
 ```yaml
 scoring:
-  weights: { palette: 2, light: 1, framing: 1, exposure: 1 }
+  weights: { palette: 2, light: 1, framing: 1, resolution: 1, exposure: 1 }
   thresholds: { onBrand: 90, fix: 65 }
+  forbiddenDeltaE: 20   # how close counts as a forbidden color, 1 to 50
 ```
 
 The thresholds inside each check (for example how much near-black counts as crushed) are lookforge's own heuristics. They catch obviously wrong images; treat the middle of the range as a hint, not a verdict.

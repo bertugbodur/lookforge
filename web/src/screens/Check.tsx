@@ -76,7 +76,7 @@ function Thumb({ item, index, selected, edge }: { item: CheckItem; index: number
         style={{ ...size, display: "block", padding: 0, border: 0, background: "transparent", cursor: "pointer" }}
       >
         {item.state === "ready" || item.state === "loading" ? (
-          <img src={item.url} alt={item.name} style={{ ...size, objectFit: "cover", display: "block", filter: fix && selected ? "grayscale(1)" : undefined }} />
+          <img src={item.url} alt={item.name} style={{ ...size, objectFit: "cover", display: "block" }} />
         ) : (
           <Placeholder label={item.message ?? label} index={index} size={size} />
         )}
@@ -136,6 +136,7 @@ export default function CheckScreen() {
         [find("palette")?.label ?? "Palette match", String(find("palette")?.score ?? "–")],
         ["Light", find("light") ? String(find("light")?.score) : "–"],
         [find("framing")?.label ?? "Framing", String(find("framing")?.score ?? "–")],
+        ["Resolution", String(find("resolution")?.score ?? "–")],
         ["Exposure", String(find("exposure")?.score ?? "–")],
         ["Forbidden colors", report.palette.forbiddenHits.length > 0 ? report.palette.forbiddenHits.map((h) => h.name).join(", ") : "None"],
       ]
@@ -220,7 +221,7 @@ export default function CheckScreen() {
               ? `${selected.name} — ${summaryOf(report)}`
               : selected?.state === "error"
                 ? `${selected.name} — ${selected.message ?? "could not be checked."}`
-                : "Drop your renders above. lookforge measures palette, framing and exposure on this device, with no AI model. Add your own model for the light check."}
+                : "Drop your renders above. lookforge measures palette, framing, resolution and exposure on this device, with no AI model. Add your own model for the light check."}
           </p>
           {report?.held ? <p style={{ margin: "10px 0 0", ...mono, fontSize: 12, color: "#8A2E0C" }}>{report.held}</p> : null}
           {report?.visionError ? <p style={{ margin: "10px 0 0", ...mono, fontSize: 12, color: "#8A2E0C" }}>The model did not answer: {report.visionError}</p> : null}
@@ -264,7 +265,7 @@ export default function CheckScreen() {
             </>
           ) : (
             <p style={{ margin: 0, fontFamily: "'Inter Tight', sans-serif", textTransform: "none", fontWeight: 400, fontSize: 15, lineHeight: 1.5, color: "#5E5E5A" }}>
-              The score table appears here: palette match, light, framing, exposure and forbidden colors.
+              The score table appears here: palette match, light, framing, resolution, exposure and forbidden colors.
             </p>
           )}
         </div>

@@ -242,16 +242,17 @@ export default function ModelsScreen() {
         <aside aria-label={`${card.title} settings`} style={{ flex: "1 1 400px", minWidth: 0, background: "rgba(255,255,255,0.88)", borderRadius: 30, padding: 22, display: "flex", flexDirection: "column", gap: 18 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
             <h2 style={{ margin: 0, fontSize: 22, fontWeight: 600 }}>{info.label}</h2>
-            <button
-              onClick={() => {
-                disconnectProvider(selected);
-                toast(`${info.label} disconnected. Its key was removed from this tab and from this device.`);
-              }}
-              disabled={status.state === "none" && !key}
-              style={{ background: "transparent", border: "1px solid #D6D6D1", borderRadius: 10, padding: "8px 12px", fontSize: 13 }}
-            >
-              Disconnect
-            </button>
+            {status.state === "connected" ? (
+              <button
+                onClick={() => {
+                  disconnectProvider(selected);
+                  toast(`${info.label} disconnected. Its key was removed from this tab and from this device.`);
+                }}
+                style={{ background: "transparent", border: "1px solid #D6D6D1", borderRadius: 10, padding: "8px 12px", fontSize: 13 }}
+              >
+                Disconnect
+              </button>
+            ) : null}
           </div>
 
           {selected === "ollama" || selected === "custom" ? (

@@ -1,4 +1,4 @@
-import type { ExposureCheck, FramingCheck, PaletteCheck } from "./criteria.js";
+import type { ExposureCheck, FramingCheck, PaletteCheck, ResolutionCheck } from "./criteria.js";
 import type { Criterion, Status } from "./score.js";
 import type { VisionResult } from "./vision.js";
 
@@ -16,6 +16,7 @@ export interface ImageReport {
   fixes: string[];
   palette: PaletteCheck;
   framing: FramingCheck;
+  resolution: ResolutionCheck;
   exposure: ExposureCheck;
   vision?: VisionResult;
   /** Set when a model was asked and did not give a usable answer. */
@@ -52,16 +53,21 @@ export function countBatch(images: ImageReport[]): BatchCounts {
 const cell = (s: string) => s.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-/** Everything worth changing, from the local checks and from the model's rule verdicts. */
-export function collectFixes(r: Pick<ImageReport, "palette" | "framing" | "exposure" | "vision">): string[] {
+/**
+ * Everything worth changing, most important first: forbidden colors, then the shape
+ * (ratio), the palette, the exposure and last the resolution. The model's rule
+ * verdicts and light note follow.
+ */
+export function collectFixes(r: Pick<ImageReport, "palette" | "framing" | "resolution" | "exposure" | "vision">): string[] {
   const fixes: string[] = [];
-  for (const h of r.palette.forbiddenHits) {
-    fixes.push(`Forbidden color "${h.name}" (${h.hex}) appears as ${h.found}, ${pct(h.share)} of the picture.`);
+  for (const h of [...r.palette.forbiddenHits].sort((a, b) => b.share - a.share)) {
+    fixes.push(`Forbidden color "${h.name}" (${h.hex}) covers ${pct(h.share)} of the picture, seen as ${h.found}.`);
   }
-  fixes.push(...r.framing.findings, ...r.exposure.findings);
+  fixes.push(...r.framing.findings);
   if (r.palette.meanDeltaE > 15) {
     fixes.push(`Colors drift from the palette (ΔE ${Math.round(r.palette.meanDeltaE * 10) / 10} on average).`);
   }
+  fixes.push(...r.exposure.findings, ...r.resolution.findings);
   for (const rule of r.vision?.rules ?? []) {
     if (rule.verdict === "fail") fixes.push(`${rule.statement}${rule.reason ? `: ${rule.reason}` : ""}`);
   }
